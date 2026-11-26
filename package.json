@@ -1,0 +1,12 @@
+{
+  "name": "teams-classroom-fullstack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack MS Teams Classroom with separate frontend and backend",
+  "scripts": {
+    "start:backend": "npm run start --prefix backend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build:frontend": "npm run build --prefix frontend"
+  }
+}

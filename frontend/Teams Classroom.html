@@ -1,0 +1,191 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Teams Classroom</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,500;0,600;1,700&amp;display=swap">
+<style>
+/* Layout: header on top; below it a left sidebar of buttons and a content view that swaps per button. */
+:root {
+  --bg: #f2f9fe;
+  --panel: #e3f0f9;
+  --line: #d6e6f1;
+  --fg: #10222f;
+  --muted: #566672;
+  --title: #2a93c4;
+  --deep: #136ca3;
+  --sky: #4ab0da;
+  --sky-fg: #000000;
+  --purple: #5254bc;
+  --purple-fg: #ffffff;
+  --active: #3f68c0;
+  --font: "Montserrat", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1a22; --panel: #172733; --line: #243746; --fg: #e8f1f7; --muted: #9db0bd;
+    --title: #5cc0ea; --deep: #7cc4ec; --sky: #4ab0da; --purple: #5d5fc9; --active: #8fb0ff;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1a22; --panel: #172733; --line: #243746; --fg: #e8f1f7; --muted: #9db0bd;
+  --title: #5cc0ea; --deep: #7cc4ec; --sky: #4ab0da; --purple: #5d5fc9; --active: #8fb0ff;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+#root { min-height: 100%; }
+.app { min-height: 100%; display: flex; flex-direction: column; }
+
+.header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; padding-block: 14px; border-bottom: 1px solid var(--line); }
+.header__title { margin: 0; font-size: 34px; font-style: italic; font-weight: 700; color: var(--title); }
+.header__user { color: var(--deep); font-weight: 600; font-size: 14px; }
+
+.main { flex: 1; display: flex; min-height: 0; }
+.sidebar { width: 88px; flex: none; display: flex; flex-direction: column; gap: 6px; padding: 14px 8px 14px 0; border-right: 1px solid var(--line); }
+.sidebtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 2px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: 600 11px var(--font); cursor: pointer; }
+.sidebtn:hover { background: var(--panel); }
+.sidebtn:focus-visible, .btn:focus-visible { outline: 3px solid var(--active); outline-offset: 2px; }
+.sidebtn.is-active { background: var(--panel); color: var(--active); }
+
+.view { flex: 1; min-width: 0; padding: 22px 0 28px 24px; }
+.view__title { margin: 0 0 16px; font-size: 22px; color: var(--deep); }
+
+.teamdash { display: flex; flex-direction: column; gap: 28px; }
+.teamcat__title { margin: 0 0 12px; font-size: 18px; color: var(--deep); }
+.teamcat__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.teamcard { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 16px 20px; border-radius: 22px; box-shadow: 0 4px 6px rgba(0,0,0,0.18); }
+.teamcard--light { background: var(--sky); color: var(--sky-fg); }
+.teamcard--dark { background: var(--purple); color: var(--purple-fg); }
+.teamcard__icon { flex: none; width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border: 2px solid currentColor; border-radius: 12px; font-size: 20px; font-weight: 600; }
+.teamcard__info { min-width: 0; }
+.teamcard__name { font-size: 20px; font-weight: 500; overflow-wrap: anywhere; }
+.teamcard__time { margin-top: 4px; font-size: 12px; font-weight: 600; }
+
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.row__main { min-width: 0; }
+.row__name { font-weight: 600; }
+.row__sub { margin-top: 2px; font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.pill { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--sky); color: #000; }
+.btn { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--deep); color: #fff; font: 600 14px var(--font); cursor: pointer; }
+:root[data-theme="dark"] .btn { color: #0f1a22; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .btn { color: #0f1a22; } }
+.note { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+
+@media (max-width: 520px) {
+  .sidebar { width: 64px; }
+  .view { padding-left: 14px; }
+  .header__title { font-size: 28px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sidebtn { transition: background 120ms; }
+}
+</style>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+(function () {
+  var h = React.createElement;
+  var useState = React.useState;
+
+  // ---- SideBtn: <SideBtn btnName="Team" btnImg="..." /> (icon + label) ----
+  function SideBtn(p) {
+    return h('button', { type: 'button', className: 'sidebtn' + (p.isActive ? ' is-active' : ''), onClick: p.onClick, 'aria-current': p.isActive ? 'page' : undefined },
+      h('svg', { 'aria-hidden': 'true', width: 26, height: 26, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' },
+        h('path', { d: p.btnImg })),
+      h('span', null, p.btnName));
+  }
+
+  // ---- Sidebar: stack of SideBtn ----
+  var buttons = [
+    { btnName: 'Team', btnImg: 'M3 4h18v12H3zM9 20h6M12 16v4' },
+    { btnName: 'Messages', btnImg: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z' },
+    { btnName: 'Assignments', btnImg: 'M4 20l4.5-1.2L19 8.3 15.7 5 5.2 15.5zM13.5 7.2l3.3 3.3' },
+    { btnName: 'Calls', btnImg: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z' }
+  ];
+  function Sidebar(p) {
+    return h('nav', { className: 'sidebar', 'aria-label': 'Main' },
+      buttons.map(function (b) {
+        return h(SideBtn, { key: b.btnName, btnName: b.btnName, btnImg: b.btnImg, isActive: p.active === b.btnName, onClick: function () { p.onSelect(b.btnName); } });
+      }));
+  }
+
+  // ---- TeamCard: icon box + team name ----
+  function TeamCard(p) {
+    return h('article', { className: 'teamcard teamcard--' + p.tone },
+      h('div', { className: 'teamcard__icon' }, p.id),
+      h('div', { className: 'teamcard__info' },
+        h('div', { className: 'teamcard__name' }, p.teamName),
+        p.time ? h('div', { className: 'teamcard__time' }, p.time) : null));
+  }
+
+  // ---- TeamCat: category title with TeamCards inside ----
+  function TeamCat(p) {
+    return h('div', { className: 'teamcat' },
+      h('h2', { className: 'teamcat__title' }, p.category),
+      h('div', { className: 'teamcat__cards' }, p.teams.map(function (t) { return h(TeamCard, { key: t.id, id: t.id, teamName: t.teamName, time: t.time, tone: t.tone }); })));
+  }
+
+  // ---- TeamDash: stack of TeamCat ----
+  var categories = [
+    { category: 'Morning classes', teams: [
+      { id: 'ENG', teamName: 'English', time: '7:30AM - 8:30AM', tone: 'light' },
+      { id: 'SCI', teamName: 'Science', time: '8:30AM - 9:30AM', tone: 'dark' } ] },
+    { category: 'Late morning classes', teams: [
+      { id: 'FIL', teamName: 'Filipino', time: '', tone: 'light' },
+      { id: 'AP', teamName: 'Araling Panlipunan', time: '8:30AM - 10:30AM', tone: 'dark' } ] }
+  ];
+  function TeamDash() {
+    return h('div', null,
+      h('div', { className: 'teamdash' }, categories.map(function (c) { return h(TeamCat, { key: c.category, category: c.category, teams: c.teams }); })));
+  }
+
+  // ---- Messages / Assignments / Calls (sample content) ----
+  function Messages() {
+    var rows = [['ENG', 'English class group', 'Please bring your reading notes tomorrow.'], ['SCI', 'Science class group', 'Lab groups are posted in the files tab.'], ['FIL', 'Filipino class group', 'Pagsusulit sa Biyernes.']];
+    return h('div', null, h('h2', { className: 'view__title' }, 'Messages'),
+      h('ul', { className: 'list' }, rows.map(function (r) { return h('li', { key: r[0], className: 'row' }, h('div', { className: 'row__main' }, h('div', { className: 'row__name' }, r[1]), h('div', { className: 'row__sub' }, r[2])), h('span', { className: 'pill' }, r[0])); })),
+      h('p', { className: 'note' }, 'Sample messages.'));
+  }
+  function Assignments() {
+    var rows = [['ENG', 'Reading response', 'Due Friday'], ['SCI', 'Lab report', 'Due next Monday'], ['AP', 'Research outline', 'Due Wednesday']];
+    return h('div', null, h('h2', { className: 'view__title' }, 'Assignments'),
+      h('ul', { className: 'list' }, rows.map(function (r) { return h('li', { key: r[0], className: 'row' }, h('div', { className: 'row__main' }, h('div', { className: 'row__name' }, r[1]), h('div', { className: 'row__sub' }, r[2])), h('span', { className: 'pill' }, r[0])); })),
+      h('p', { className: 'note' }, 'Sample assignments.'));
+  }
+  function Calls() {
+    var rows = [['English', '7:30AM - 8:30AM'], ['Science', '8:30AM - 9:30AM'], ['Araling Panlipunan', '8:30AM - 10:30AM']];
+    return h('div', null, h('h2', { className: 'view__title' }, 'Calls'),
+      h('ul', { className: 'list' }, rows.map(function (r) { return h('li', { key: r[0], className: 'row' }, h('div', { className: 'row__main' }, h('div', { className: 'row__name' }, r[0]), h('div', { className: 'row__sub' }, r[1])), h('button', { type: 'button', className: 'btn' }, 'Join Classroom')); })),
+      h('p', { className: 'note' }, 'Sample schedule. Join buttons are not connected.'));
+  }
+
+  // ---- MainContent: Sidebar + the active view ----
+  var views = { Team: TeamDash, Messages: Messages, Assignments: Assignments, Calls: Calls };
+  function MainContent() {
+    var s = useState('Team'), active = s[0], setActive = s[1];
+    return h('main', { className: 'main' },
+      h(Sidebar, { active: active, onSelect: setActive }),
+      h('section', { className: 'view' }, h(views[active])));
+  }
+
+  // ---- Header ----
+  function Header() {
+    return h('header', { className: 'header' },
+      h('h1', { className: 'header__title' }, 'Classroom'),
+      h('span', { className: 'header__user' }, 'Hi, John! · Grade - 12 TVL E'));
+  }
+
+  // ---- index: Header on top, MainContent below ----
+  function App() { return h('div', { className: 'app' }, h(Header), h(MainContent)); }
+  ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>
+
+</body></html>
