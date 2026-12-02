@@ -7,6 +7,7 @@ export const users = [
     role: "student",
     detail: "Student · Grade 12 TVL E",
     avatar: "JD",
+    classIds: ["ENG", "SCI", "FIL", "AP"],
   },
   {
     id: 2,
@@ -16,6 +17,7 @@ export const users = [
     role: "teacher",
     detail: "Faculty · English Dept",
     avatar: "MS",
+    classIds: ["ENG", "FIL"],
   },
   {
     id: 3,
@@ -25,6 +27,7 @@ export const users = [
     role: "teacher",
     detail: "Faculty · Science Dept",
     avatar: "MR",
+    classIds: ["SCI", "AP"],
   },
   {
     id: 4,
@@ -34,6 +37,7 @@ export const users = [
     role: "student",
     detail: "Student · Grade 12 TVL E",
     avatar: "SM",
+    classIds: ["ENG", "SCI", "FIL", "AP"],
   },
   {
     id: 5,
@@ -43,6 +47,17 @@ export const users = [
     role: "student",
     detail: "Student · Grade 12 TVL E",
     avatar: "MB",
+    classIds: ["ENG", "SCI", "FIL", "AP"],
+  },
+  {
+    id: 6,
+    email: "lea@teams.edu",
+    password: "student123",
+    name: "Lea Garcia",
+    role: "student",
+    detail: "Student · Grade 12 TVL E",
+    avatar: "LG",
+    classIds: [],
   },
 ];
 
@@ -52,7 +67,6 @@ export const setActiveUser = (user) => {
   activeUser = user;
 };
 
-// Group chat channels
 export const groupChats = [
   {
     id: "group-tvl",
@@ -64,7 +78,6 @@ export const groupChats = [
   },
 ];
 
-// Helper to determine shared thread ID
 export const getThreadId = (userAId, contactId) => {
   if (String(contactId).startsWith("group-")) {
     return String(contactId);
@@ -78,9 +91,7 @@ export const getThreadId = (userAId, contactId) => {
   return `dm-${minId}-${maxId}`;
 };
 
-// Shared conversation store (keyed by thread ID)
 export const chatMessages = {
-  // Shared thread between John Dela Cruz (1) and Prof. Maria Santos (2)
   "dm-1-2": [
     {
       id: 101,
@@ -111,7 +122,6 @@ export const chatMessages = {
     },
   ],
 
-  // Shared thread between John Dela Cruz (1) and Mr. Reyes (3)
   "dm-1-3": [
     {
       id: 201,
@@ -142,7 +152,6 @@ export const chatMessages = {
     },
   ],
 
-  // Shared thread between John Dela Cruz (1) and Sophia Mendoza (4)
   "dm-1-4": [
     {
       id: 301,
@@ -173,7 +182,6 @@ export const chatMessages = {
     },
   ],
 
-  // Shared thread between John Dela Cruz (1) and Mark Bautista (5)
   "dm-1-5": [
     {
       id: 401,
@@ -186,7 +194,6 @@ export const chatMessages = {
     },
   ],
 
-  // Group thread
   "group-tvl": [
     {
       id: 501,
@@ -218,22 +225,11 @@ export const chatMessages = {
   ],
 };
 
-// Legacy categories for Team dashboard
-export const categories = [
-  {
-    category: "Morning classes",
-    teams: [
-      { id: "ENG", teamName: "English", time: "7:30AM - 8:30AM", tone: "light" },
-      { id: "SCI", teamName: "Science", time: "8:30AM - 9:30AM", tone: "dark" },
-    ],
-  },
-  {
-    category: "Late morning classes",
-    teams: [
-      { id: "FIL", teamName: "Filipino", time: "", tone: "light" },
-      { id: "AP", teamName: "Araling Panlipunan", time: "8:30AM - 10:30AM", tone: "dark" },
-    ],
-  },
+export const classes = [
+  { id: "ENG", teamName: "English", days: "Monday - Friday", time: "7:30AM - 8:30AM", joinCode: "ENG-4F9K", teacherId: 2 },
+  { id: "SCI", teamName: "Science", days: "Monday - Friday", time: "8:30AM - 9:30AM", joinCode: "SCI-7M2Q", teacherId: 3 },
+  { id: "FIL", teamName: "Filipino", days: "Tuesday - Thursday", time: "9:30AM - 10:30AM", joinCode: "FIL-3X8D", teacherId: 2 },
+  { id: "AP", teamName: "Araling Panlipunan", days: "Monday - Friday", time: "10:30AM - 11:30AM", joinCode: "AP-9B5T", teacherId: 3 },
 ];
 
 export const assignments = [
@@ -279,3 +275,45 @@ export const calls = [
     status: "Upcoming",
   },
 ];
+
+export const classPosts = {
+  ENG: [
+    {
+      id: 1002,
+      type: "assignment",
+      authorId: 2,
+      authorName: "Prof. Maria Santos",
+      avatar: "MS",
+      title: "Research",
+      dueDate: "Dec 05, 2026 - 11:59 PM",
+      createdAt: "2026-11-25T15:45:00.000Z",
+    },
+    {
+      id: 1001,
+      type: "announcement",
+      authorId: 2,
+      authorName: "Prof. Maria Santos",
+      avatar: "MS",
+      text: "Hi Class, Section TVL-E\n\nWelcome to our English class. Have a nice day.",
+      createdAt: "2026-11-24T08:40:00.000Z",
+    },
+  ],
+  SCI: [
+    {
+      id: 2001,
+      type: "announcement",
+      authorId: 3,
+      authorName: "Mr. Reyes",
+      avatar: "MR",
+      text: "Lab session starts promptly at 8:30 AM tomorrow. Please bring safety glasses.",
+      createdAt: "2026-11-25T14:10:00.000Z",
+    },
+  ],
+};
+
+export const classFiles = {
+  ENG: [
+    { id: 1, title: "Noun", fileName: "Noun.pdf", uploadedBy: "Prof. Maria Santos" },
+    { id: 2, title: "Verb", fileName: "Verb.pdf", uploadedBy: "Prof. Maria Santos" },
+  ],
+};

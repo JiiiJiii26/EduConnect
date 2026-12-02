@@ -31,9 +31,9 @@ Teams ClassRoom/
         │   ├── MainContent.jsx# Navigation state & view switcher
         │   ├── Sidebar.jsx   # Tab navigation buttons
         │   ├── SideBtn.jsx   # SVG icon nav button component
-        │   ├── TeamDash.jsx  # Category stacks (from /api/classes)
-        │   ├── TeamCat.jsx   # Category header + class cards
-        │   ├── TeamCard.jsx  # Class card with course code & time
+        │   ├── TeamDash.jsx  # Home: greeting, Join/Create Classroom, class cards, empty room
+        │   ├── TeamCard.jsx  # Class card with course code & time (click opens ClassRoom)
+        │   ├── ClassRoom.jsx # Class page with POSTS and FILES tabs
         │   ├── Assignments.jsx # Dynamic assignments list (from /api/assignments)
         │   ├── Messages.jsx  # Chat & announcements (from /api/messages)
         │   └── Calls.jsx     # Scheduled meetings (from /api/calls)
@@ -68,8 +68,13 @@ Or from the root directory:
 ## 🌐 API Endpoints
 - `GET /api/health` - Server status check
 - `GET /api/user` - Student profile (name, section)
-- `GET /api/classes` - List of class categories and subject cards
-- `POST /api/classes` - Add a new class card to a category
+- `GET /api/classes?userId=` - Classes the user is enrolled in (teachers also get each class's `joinCode`)
+- `POST /api/classes` - Teacher creates a classroom (returns a generated class code)
+- `POST /api/classes/join` - Join a classroom with a class code
 - `GET /api/assignments` - Student homework and tasks
 - `GET /api/messages` - Chat messages & teacher announcements
 - `GET /api/calls` - Scheduled video calls and reviews
+- `GET /api/classes/:classId/posts` - Class feed (announcements and assignment posts)
+- `POST /api/classes/:classId/posts` - Teacher posts an announcement or assignment (assignments also appear in `/api/assignments`)
+- `GET /api/classes/:classId/files` - Class modules
+- `POST /api/classes/:classId/files` - Teacher adds a module

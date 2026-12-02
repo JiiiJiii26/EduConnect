@@ -6,18 +6,18 @@ import {
   groupChats,
   getThreadId,
   chatMessages,
-  categories,
+  classes,
   assignments,
   calls,
+  classPosts,
+  classFiles,
 } from "../data/mockData.js";
 
 const router = Router();
 
-// POST /api/login
 router.post("/login", (req, res) => {
   const { email, password, role } = req.body;
 
-  // Support direct role login (quick demo) or email/password
   let foundUser = null;
   if (role) {
     foundUser = users.find((u) => u.role.toLowerCase() === role.toLowerCase());
@@ -39,13 +39,11 @@ router.post("/login", (req, res) => {
   res.json({ success: true, user: safeUser });
 });
 
-// POST /api/logout
 router.post("/logout", (req, res) => {
   setActiveUser(null);
   res.json({ success: true, message: "Logged out successfully" });
 });
 
-// GET /api/user - current user profile
 router.get("/user", (req, res) => {
   if (!activeUser) {
     return res.json({ success: true, data: null });
@@ -54,37 +52,78 @@ router.get("/user", (req, res) => {
   res.json({ success: true, data: safeUser });
 });
 
-// GET /api/classes - list all categories and classes
-router.get("/classes", (req, res) => {
-  res.json({ success: true, data: categories });
-});
-
-// POST /api/classes - add a class to a category (Teacher action)
-router.post("/classes", (req, res) => {
-  const { category, team } = req.body;
-  if (!category || !team || !team.id || !team.teamName) {
-    return res.status(400).json({ success: false, error: "Missing required fields" });
-  }
-
-  const existingCat = categories.find((c) => c.category.toLowerCase() === category.toLowerCase());
-  if (existingCat) {
-    existingCat.teams.push(team);
-  } else {
-    categories.push({
-      category,
-      teams: [team],
+const classesForUser = (user) => {
+  if (!user) return [];
+  return classes
+    .filter((c) => (user.classIds || []).includes(c.id))
+    .map((c) => {
+      const { joinCode, ...rest } = c;
+      return user.role === "teacher" ? { ...rest, joinCode } : rest;
     });
-  }
+};
 
-  res.status(201).json({ success: true, data: categories });
+const findUser = (userId) => users.find((u) => String(u.id) === String(userId));
+
+router.get("/classes", (req, res) => {
+  const user = findUser(req.query.userId || (activeUser ? activeUser.id : null));
+  res.json({ success: true, data: classesForUser(user) });
 });
 
-// GET /api/assignments
+router.post("/classes/join", (req, res) => {
+  const { userId, code } = req.body;
+  const user = findUser(userId);
+  if (!user) {
+    return res.status(401).json({ success: false, error: "Please sign in again." });
+  }
+  if (!code || !code.trim()) {
+    return res.status(400).json({ success: false, error: "Enter a class code." });
+  }
+
+  const cls = classes.find((c) => c.joinCode.toLowerCase() === code.trim().toLowerCase());
+  if (!cls) {
+    return res.status(404).json({ success: false, error: "No class found with that code." });
+  }
+  if (user.classIds.includes(cls.id)) {
+    return res.status(409).json({ success: false, error: `You are already in ${cls.teamName}.` });
+  }
+
+  user.classIds.push(cls.id);
+  res.json({ success: true, data: classesForUser(user), joined: cls.teamName });
+});
+
+router.post("/classes", (req, res) => {
+  const { userId, id, teamName, days, time } = req.body;
+  const teacher = findUser(userId);
+  if (!teacher || teacher.role !== "teacher") {
+    return res.status(403).json({ success: false, error: "Only teachers can create a classroom." });
+  }
+
+  const classId = (id || "").toUpperCase().trim();
+  if (!classId || !teamName || !teamName.trim()) {
+    return res.status(400).json({ success: false, error: "Course code and subject name are required." });
+  }
+  if (classes.some((c) => c.id === classId)) {
+    return res.status(409).json({ success: false, error: `A class with code ${classId} already exists.` });
+  }
+
+  const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
+  classes.push({
+    id: classId,
+    teamName: teamName.trim(),
+    days: (days || "").trim(),
+    time: (time || "").trim(),
+    joinCode: `${classId}-${suffix}`,
+    teacherId: teacher.id,
+  });
+  teacher.classIds.push(classId);
+
+  res.status(201).json({ success: true, data: classesForUser(teacher) });
+});
+
 router.get("/assignments", (req, res) => {
   res.json({ success: true, data: assignments });
 });
 
-// POST /api/assignments - create a new assignment (Teacher action)
 router.post("/assignments", (req, res) => {
   const { subject, title, dueDate } = req.body;
   if (!subject || !title) {
@@ -104,11 +143,9 @@ router.post("/assignments", (req, res) => {
   res.status(201).json({ success: true, data: assignments });
 });
 
-// GET /api/contacts - list chat contacts tailored for the active user
 router.get("/contacts", (req, res) => {
   const currentUserId = req.query.userId || (activeUser ? activeUser.id : 1);
 
-  // Return all registered users except the current user
   const userContacts = users
     .filter((u) => String(u.id) !== String(currentUserId))
     .map((u) => {
@@ -127,7 +164,6 @@ router.get("/contacts", (req, res) => {
       };
     });
 
-  // Append class group chats
   const groups = groupChats.map((g) => {
     const thread = chatMessages[g.id] || [];
     const lastMsg = thread[thread.length - 1];
@@ -141,7 +177,6 @@ router.get("/contacts", (req, res) => {
   res.json({ success: true, data: [...userContacts, ...groups] });
 });
 
-// GET /api/messages - get messages for a conversation between user and contact
 router.get("/messages", (req, res) => {
   const targetContactId = req.query.contactId || req.query.chatId || "2";
   const currentUserId = req.query.userId || (activeUser ? activeUser.id : 1);
@@ -150,7 +185,6 @@ router.get("/messages", (req, res) => {
   res.json({ success: true, data: thread, threadId });
 });
 
-// POST /api/messages - send a message to a person or group
 router.post("/messages", (req, res) => {
   const targetContactId = req.body.contactId || req.body.chatId;
   const text = req.body.text;
@@ -160,7 +194,6 @@ router.post("/messages", (req, res) => {
     return res.status(400).json({ success: false, error: "Target contact and message text are required" });
   }
 
-  // Resolve sender user
   const sender =
     users.find((u) => String(u.id) === String(currentUserId)) ||
     activeUser ||
@@ -192,12 +225,10 @@ router.post("/messages", (req, res) => {
   });
 });
 
-// GET /api/calls
 router.get("/calls", (req, res) => {
   res.json({ success: true, data: calls });
 });
 
-// POST /api/calls - schedule a call (Teacher action)
 router.post("/calls", (req, res) => {
   const { title, time } = req.body;
   if (!title) {
@@ -214,6 +245,96 @@ router.post("/calls", (req, res) => {
 
   calls.unshift(newCall);
   res.status(201).json({ success: true, data: calls });
+});
+
+const resolveTeacher = (userId) => {
+  const user = users.find((u) => String(u.id) === String(userId));
+  return user && user.role === "teacher" ? user : null;
+};
+
+router.get("/classes/:classId/posts", (req, res) => {
+  res.json({ success: true, data: classPosts[req.params.classId] || [] });
+});
+
+router.post("/classes/:classId/posts", (req, res) => {
+  const { classId } = req.params;
+  const { userId, type, text, title, dueDate, subject } = req.body;
+
+  const teacher = resolveTeacher(userId);
+  if (!teacher) {
+    return res.status(403).json({ success: false, error: "Only teachers can post in a class" });
+  }
+
+  let post;
+  if (type === "assignment") {
+    if (!title || !title.trim()) {
+      return res.status(400).json({ success: false, error: "Assignment title is required" });
+    }
+    post = {
+      id: Date.now(),
+      type: "assignment",
+      authorId: teacher.id,
+      authorName: teacher.name,
+      avatar: teacher.avatar,
+      title: title.trim(),
+      dueDate: dueDate || "Upcoming",
+      createdAt: new Date().toISOString(),
+    };
+
+    assignments.unshift({
+      id: post.id,
+      subject: subject || classId,
+      title: post.title,
+      dueDate: post.dueDate,
+      status: "Pending",
+      createdBy: teacher.name,
+    });
+  } else {
+    if (!text || !text.trim()) {
+      return res.status(400).json({ success: false, error: "Post text is required" });
+    }
+    post = {
+      id: Date.now(),
+      type: "announcement",
+      authorId: teacher.id,
+      authorName: teacher.name,
+      avatar: teacher.avatar,
+      text: text.trim(),
+      createdAt: new Date().toISOString(),
+    };
+  }
+
+  if (!classPosts[classId]) classPosts[classId] = [];
+  classPosts[classId].unshift(post);
+
+  res.status(201).json({ success: true, data: classPosts[classId] });
+});
+
+router.get("/classes/:classId/files", (req, res) => {
+  res.json({ success: true, data: classFiles[req.params.classId] || [] });
+});
+
+router.post("/classes/:classId/files", (req, res) => {
+  const { classId } = req.params;
+  const { userId, title, fileName } = req.body;
+
+  const teacher = resolveTeacher(userId);
+  if (!teacher) {
+    return res.status(403).json({ success: false, error: "Only teachers can upload modules" });
+  }
+  if (!title || !title.trim()) {
+    return res.status(400).json({ success: false, error: "Module title is required" });
+  }
+
+  if (!classFiles[classId]) classFiles[classId] = [];
+  classFiles[classId].push({
+    id: Date.now(),
+    title: title.trim(),
+    fileName: fileName || "",
+    uploadedBy: teacher.name,
+  });
+
+  res.status(201).json({ success: true, data: classFiles[classId] });
 });
 
 export default router;
